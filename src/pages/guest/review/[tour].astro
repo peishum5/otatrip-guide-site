@@ -1,6 +1,6 @@
 ---
 /**
- * One review-helper page per tour, generated from TOURS in config/reviewHelper.ts.
+ * One review page per tour, generated from TOURS in config/reviewHelper.ts.
  * Reached by the guest as /review/<tour-slug> (see vercel.json).
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -17,7 +17,7 @@ const { tour } = Astro.props;
 
 <BaseLayout
   title={`How was your tour? | ${tour.name}`}
-  description="Turn your impressions into a short TripAdvisor review."
+  description="Leave a review on the site you booked through."
   canonical={`/guest/review/${tour.slug}`}
   noIndex={true}
 >

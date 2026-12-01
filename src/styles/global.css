@@ -680,17 +680,6 @@
   }
   fieldset.rv-window > legend.rv-window-title + * { margin-top: 0.5rem; }
 
-  /* Picked / allowed counter for the word chips */
-  .rv-slots {
-    flex-shrink: 0;
-    font-family: var(--font-pixel);
-    font-size: 0.65rem;
-    color: var(--color-nes-amber);
-    border: 2px solid #3a3a3a;
-    padding: 0.35rem 0.5rem;
-  }
-  .rv-slots.is-full { border-color: var(--color-nes-amber); }
-
   .rv-chip {
     display: inline-flex;
     align-items: center;
@@ -712,6 +701,10 @@
 
   .rv-chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
 
+  /* Booking-site chips carry one or two logos: less side padding, so the
+     longest label (TripAdvisor / Viator) stays inside its half-width chip. */
+  .rv-chip-source { padding-inline: 0.5rem; font-size: 0.9rem; }
+
   /* Platform logos: small app-icon tiles, framed so every brand colour
      reads on both the dark chip and the amber selected chip. */
   .rv-logo {
@@ -728,18 +721,6 @@
     border-radius: 8px;
   }
 
-  .rv-chip-level {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0.6rem 0.4rem;
-  }
-
-  .rv-level-stars {
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-    color: var(--color-nes-amber);
-  }
-
   .rv-chip:has(input:checked) {
     background: var(--color-nes-amber);
     border-color: var(--color-nes-amber);
@@ -748,21 +729,10 @@
     box-shadow: 3px 3px 0 #7a5500;
     animation: rv-pop 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
   }
-  .rv-chip:has(input:checked) .rv-level-stars { color: #0a0a0a; }
 
   @keyframes rv-pop {
     0%   { transform: scale(0.9); }
     100% { transform: scale(1); }
-  }
-
-  .rv-chip:has(input:disabled) {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .rv-chip:has(input:focus-visible) {
-    outline: 2px dashed var(--color-nes-cyan);
-    outline-offset: 3px;
   }
 
   /* Main call to action gently pulses so it reads as "press start".
@@ -774,16 +744,7 @@
     animation: rv-start-pulse 1.6s ease-in-out infinite;
   }
 
-  /* Secondary buttons under the review: one line, shorter than the main one */
-  .rv-btn-sm {
-    min-height: 44px;
-    padding: 0.7rem 0.4rem;
-    font-size: 0.5625rem;
-    letter-spacing: 0.02em;
-    box-shadow: 3px 3px 0 rgba(255, 176, 0, 0.3);
-  }
-
-  /* How it works, on the title screen: TAP, COPY, PASTE */
+  /* How it works, on the title screen: PICK, GO, WRITE */
   .rv-steps {
     display: grid;
     gap: 0.45rem;
@@ -818,39 +779,12 @@
     font-size: 0.625rem;
   }
 
-  /* After the tap: review and "go to" box sit close, so the button is in view */
-  .rv-window-tight {
-    margin-bottom: 1.25rem;
-    padding: 1.5rem 1rem 1rem;
-  }
-  .rv-window-tight .rv-textarea { min-height: 0; }
+  /* Title-screen dialogue and the "go to" box: a little tighter than the default */
   .rv-final { padding: 1rem 1rem 1.1rem; }
 
   @keyframes rv-start-pulse {
     0%, 100% { box-shadow: 4px 4px 0 #7a5500, 0 0 0 rgba(255, 176, 0, 0); }
     50%      { box-shadow: 4px 4px 0 #7a5500, 0 0 22px rgba(255, 176, 0, 0.55); }
-  }
-
-  /* Item-get banner shown when the review is copied */
-  .rv-itemget {
-    padding: 0.7rem 0.75rem;
-    border: 3px solid var(--color-nes-green);
-    background: #0b180b;
-    box-shadow: 6px 6px 0 rgba(0, 216, 0, 0.25);
-  }
-
-  .rv-itemget-title {
-    font-size: clamp(0.75rem, 3.6vw, 1rem);
-    line-height: 1.5;
-    text-shadow: 3px 3px 0 #7a5500;
-  }
-
-  .rv-itemget.is-playing { animation: rv-itemget 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
-  .rv-itemget.is-playing .rv-itemget-title { animation: rv-clear-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
-
-  @keyframes rv-itemget {
-    0%   { transform: scale(0.85); }
-    100% { transform: scale(1); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -859,9 +793,7 @@
     .rv-reveal,
     .rv-caret,
     .rv-start,
-    .rv-chip:has(input:checked),
-    .rv-itemget.is-playing,
-    .rv-itemget.is-playing .rv-itemget-title { animation: none; }
+    .rv-chip:has(input:checked) { animation: none; }
     .rv-confetti { display: none; }
   }
 

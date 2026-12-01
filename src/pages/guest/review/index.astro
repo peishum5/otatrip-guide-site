@@ -1,6 +1,6 @@
 ---
 /**
- * Fallback review-helper page: the guest tells us which tour they joined.
+ * Fallback review page: the guest tells us which tour they joined.
  * Tour-specific QR codes should point at /review/<tour-slug> instead.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -10,7 +10,7 @@ import NextTours from '../../../components/NextTours.astro';
 
 <BaseLayout
   title="How was your tour? | OTAtrip Guide"
-  description="Turn your impressions into a short TripAdvisor review."
+  description="Leave a review on the site you booked through."
   canonical="/guest/review"
   noIndex={true}
 >

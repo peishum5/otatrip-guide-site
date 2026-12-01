@@ -1,34 +1,28 @@
 ---
 /**
- * Post-tour review helper, shared by both routes:
+ * Post-tour review page, shared by both routes:
  *   /guest/review           → tour = null, the guest picks the tour
  *   /guest/review/<slug>    → tour fixed by the QR code they scanned
  *
- * One screen: impression words, quick ratings and an optional guide name.
- * One button builds a short review and copies it; the review then appears
- * below with "new wording" / "copy again", directly followed by the button on
- * to the site the guest booked through (kept on the first screen after the
- * tap: that step is where guests dropped off), and a Google Maps button.
- * The three steps (TAP, COPY, PASTE) are spelled out on the title screen so
- * the guest knows the review is not posted until they paste it.
- * The draft is built in the browser from TEMPLATES in config/reviewHelper.ts;
- * the answers are also logged to the owner's spreadsheet (see log()).
+ * It only does one job: send the guest to the right review page for the site
+ * they booked through (plus Google Maps), and offer a private note to the
+ * owner. The guest writes the review there, in their own words.
+ *
+ * This page must NOT write, suggest or pre-fill review text, pick words for
+ * the guest, or ask for a rating first. TripAdvisor's review guidelines forbid
+ * a business "suggesting specific terms, wording, or paraphrasing" and treating
+ * happy and unhappy guests differently ("review gating"); Google forbids asking
+ * for specific content. Every guest gets the same screen and the same buttons.
  */
 import { CONTACT_EMAIL } from '../config/site';
 import {
   TOURS,
-  IMPRESSION_WORDS,
-  MAX_WORDS,
-  RATING_LEVELS,
-  RATING_AXES,
   MAX_GUIDE_NAME_LENGTH,
   REVIEW_LOG_ENDPOINT,
   MAX_OWNER_NOTE_LENGTH,
   BOOKING_SOURCES,
   LOGO_DIR,
   GOOGLE_REVIEW_URL,
-  MIN_DRAFT_LENGTH,
-  TEMPLATES,
   tripadvisorUrlFor,
   type ReviewTour,
 } from '../config/reviewHelper';
@@ -43,7 +37,7 @@ const { tour = null } = Astro.props;
 const tourData = Object.fromEntries(
   (tour ? [tour] : TOURS).map((t) => [
     t.slug,
-    { shortName: t.shortName, tripadvisor: tripadvisorUrlFor(t), getyourguide: t.getyourguide || '' },
+    { tripadvisor: tripadvisorUrlFor(t), getyourguide: t.getyourguide || '' },
   ])
 );
 
@@ -78,14 +72,14 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     </h1>
     <div class="rv-reveal dialogue-box rv-final mx-auto mt-6 max-w-lg text-left" style="--d: 1.2s">
       <p class="font-sans text-base leading-relaxed text-nes-white">
-        <span id="hero-line" data-text="We write a short review for you. One minute, tops!">
-          We write a short review for you. One minute, tops!
+        <span id="hero-line" data-text="Leave a review in your own words. We take you to the right page.">
+          Leave a review in your own words. We take you to the right page.
         </span><span class="rv-caret" aria-hidden="true">▼</span>
       </p>
       <ol class="rv-steps mt-4" aria-label="How it works">
-        <li><span class="rv-step-num">1</span><span><strong>TAP</strong> your answers</span></li>
-        <li><span class="rv-step-num">2</span><span><strong>COPY</strong> the review we write</span></li>
-        <li><span class="rv-step-num">3</span><span><strong>PASTE</strong> it on the site you booked</span></li>
+        <li><span class="rv-step-num">1</span><span><strong>PICK</strong> where you booked</span></li>
+        <li><span class="rv-step-num">2</span><span><strong>GO</strong> to the review page</span></li>
+        <li><span class="rv-step-num">3</span><span><strong>WRITE</strong> it your way</span></li>
       </ol>
     </div>
   </div>
@@ -108,68 +102,13 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
   )}
 
   <fieldset class="rv-window rv-scroll">
-    <legend class="rv-window-title" data-type>▶ PICK YOUR WORDS</legend>
-    <div class="mb-4 flex items-center justify-between gap-3">
-      <p class="font-sans text-sm text-gray-300" data-type>Words that fit the tour.</p>
-      <p class="rv-slots" aria-live="polite">
-        <span id="word-count">0</span>/{MAX_WORDS}
-      </p>
-    </div>
-    <div class="flex flex-wrap gap-2.5">
-      {IMPRESSION_WORDS.map((word) => (
-        <label class="rv-chip">
-          <input type="checkbox" name="word" value={word} class="sr-only" />
-          {word}
-        </label>
-      ))}
-    </div>
-  </fieldset>
-
-  <fieldset class="rv-window rv-scroll">
-    <legend class="rv-window-title" data-type>▶ RATE YOUR QUEST</legend>
-    <div class="space-y-6">
-      {RATING_AXES.map((axis) => (
-        <div>
-          <p class="mb-2 font-dot text-base text-nes-white" data-type>{axis.label}</p>
-          <div class="flex gap-2">
-            {RATING_LEVELS.map((level, index) => (
-              <label class="rv-chip rv-chip-level">
-                <input type="radio" name={`axis_${axis.key}`} value={String(index + 1)} class="sr-only" />
-                <span class="flex flex-col items-center gap-1">
-                  <span class="rv-level-stars" aria-hidden="true">{'★'.repeat(index + 1)}</span>
-                  <span>{level}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </fieldset>
-
-  <div class="rv-window rv-scroll">
-    <label for="guide" class="rv-window-title"><span data-type>▶ YOUR GUIDE</span> <span class="text-gray-400" data-type>(OPTIONAL)</span></label>
-    <p class="mb-4 font-sans text-sm text-gray-300" data-type>
-      Their first name goes into your review. Leave blank to skip.
-    </p>
-    <input
-      type="text"
-      id="guide"
-      class="rv-input"
-      maxlength={MAX_GUIDE_NAME_LENGTH}
-      placeholder="e.g. Shumpei"
-      autocomplete="off"
-      enterkeyhint="done"
-    />
-  </div>
-
-  <fieldset class="rv-window rv-scroll">
     <legend class="rv-window-title" data-type>▶ WHERE DID YOU BOOK?</legend>
+    <p class="mb-4 font-sans text-sm text-gray-300" data-type>Tap one. Your review goes on that site.</p>
     <div class="grid grid-cols-2 gap-2.5">
       {BOOKING_SOURCES.map((source, index) => (
-        <label class:list={['rv-chip', { 'col-span-2': BOOKING_SOURCES.length % 2 === 1 && index === BOOKING_SOURCES.length - 1 }]}>
+        <label class:list={['rv-chip', 'rv-chip-source', { 'col-span-2': BOOKING_SOURCES.length % 2 === 1 && index === BOOKING_SOURCES.length - 1 }]}>
           <input type="radio" name="source" value={source.key} class="sr-only" />
-          <span class="flex items-center justify-center gap-2.5">
+          <span class="flex items-center justify-center gap-2">
             {source.logos.length > 0 && (
               <span class="flex shrink-0 gap-1" aria-hidden="true">
                 {source.logos.map((logo) => (
@@ -184,48 +123,11 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     </div>
   </fieldset>
 
-  <!-- Bot trap. Off-screen, never focusable by a human. -->
-  <div class="rv-honeypot" aria-hidden="true">
-    <label for="company">Company</label>
-    <input type="text" id="company" tabindex="-1" autocomplete="off" />
-  </div>
-
-  <p id="form-error" class="mb-4 hidden border-2 border-nes-red bg-[#1f0d0d] px-4 py-3 font-sans text-sm text-nes-white" role="alert"></p>
-
-  <div class="rv-scroll">
-    <button type="button" id="make-btn" class="rv-start nes-btn nes-btn-gold block w-full whitespace-normal text-center leading-loose">
-      ▶ WRITE MY REVIEW
-    </button>
-    <p id="make-note" class="mt-4 text-center font-sans text-sm leading-relaxed text-gray-400">
-      Nothing is posted yet. You read it first, then paste it yourself.
-    </p>
-  </div>
-
-  <!-- Appears after the tap: a slim item-get banner, the review, then where
-       to post it. Kept short so the "go to" button is on the first screen. -->
-  <section id="result" class="mt-10 hidden scroll-mt-20">
-    <div class="rv-itemget mb-4 text-center" aria-live="polite">
-      <p class="rv-itemget-title font-pixel text-nes-amber">★ REVIEW GET! ★</p>
-      <p id="copy-status" class="mt-1.5 font-sans text-base font-bold text-nes-green"></p>
-      <p id="copy-hint" class="mt-1 hidden font-sans text-sm text-gray-300"></p>
-    </div>
-
-    <div class="rv-window rv-window-tight">
-      <p class="rv-window-title">▶ YOUR REVIEW</p>
-      <textarea id="draft" class="rv-input rv-textarea mb-3" aria-label="Your review"></textarea>
-      <div class="flex gap-3">
-        <button type="button" id="reshuffle" class="nes-btn nes-btn-outline rv-btn-sm flex-1 text-center">
-          NEW WORDING
-        </button>
-        <button type="button" id="copy-again" class="nes-btn nes-btn-outline rv-btn-sm flex-1 text-center">
-          COPY AGAIN
-        </button>
-      </div>
-    </div>
-
-    <!-- Filled in by the script for the site the guest booked through. -->
+  <!-- Appears as soon as a booking site is tapped: the way to that site's
+       review page. Same box for every guest, whatever they thought of the tour. -->
+  <section id="result" class="hidden scroll-mt-20" aria-live="polite">
     <div class="dialogue-box rv-final">
-      <p class="mb-2 px-label text-nes-red">FINAL STAGE: NOT POSTED YET</p>
+      <p class="mb-2 px-label text-nes-amber">NEXT STAGE: YOUR REVIEW</p>
       <div class="mb-3 flex items-start gap-3">
         <img id="dest-logo" src="" alt="" width="36" height="36" class="rv-logo rv-logo-lg hidden" aria-hidden="true" />
         <p id="dest-text" class="font-sans text-base leading-snug text-nes-white"></p>
@@ -238,6 +140,9 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         class="rv-start nes-btn nes-btn-gold block w-full whitespace-normal text-center leading-loose"
       ></a>
       <p id="dest-note" class="mt-3 font-sans text-sm leading-relaxed text-gray-400"></p>
+      <p class="mt-3 font-sans text-sm leading-relaxed text-nes-white">
+        Say it your way. Honest and short is perfect.
+      </p>
     </div>
 
     {GOOGLE_REVIEW_URL && (
@@ -245,7 +150,6 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         <p class="mb-2 px-label text-nes-cyan">BONUS STAGE</p>
         <p class="mb-3 font-sans text-sm leading-relaxed text-gray-300">
           Have a Google account? A review on Google Maps helps us a lot too.
-          Paste the same text.
         </p>
         <a
           id="google-link"
@@ -262,32 +166,39 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         </a>
       </div>
     )}
-
-    <!-- Private note to the owner. Goes to the owner-only spreadsheet; it is
-         not handed to the guide as-is, only used to improve the tour.
-         Separate from the public review on purpose. -->
-    <div class="rv-window mt-14">
-      <label for="owner-note" class="rv-window-title">▶ SECRET MESSAGE TO THE OWNER</label>
-      <p class="mb-3 font-sans text-sm leading-relaxed text-gray-300">
-        Anything that bothered you, or something we could do better? Big or small,
-        we would love to know.
-      </p>
-      <p class="mb-4 border-l-4 border-nes-cyan bg-[#0b1a1d] px-3 py-2 font-sans text-sm leading-relaxed text-nes-white">
-        🔒 Only the owner of OTAtrip Guide reads this. We will <strong>not pass it on to your guide directly</strong>.
-        We use what you tell us to make the tour better for future guests.
-      </p>
-      <textarea
-        id="owner-note"
-        class="rv-input rv-textarea mb-3"
-        maxlength={MAX_OWNER_NOTE_LENGTH}
-        placeholder="Optional. Anything at all helps."
-      ></textarea>
-      <button type="button" id="owner-send" class="nes-btn nes-btn-invert w-full whitespace-normal text-center">
-        SEND TO OWNER
-      </button>
-      <p id="owner-status" class="mt-3 min-h-[1.25rem] font-sans text-sm" aria-live="polite"></p>
-    </div>
   </section>
+
+  <!-- Bot trap. Off-screen, never focusable by a human. -->
+  <div class="rv-honeypot" aria-hidden="true">
+    <label for="company">Company</label>
+    <input type="text" id="company" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <!-- Private note to the owner. Always on the page, for every guest, and
+       separate from the public review: it never replaces or blocks the review
+       buttons above. Goes to the owner-only spreadsheet; it is not handed to
+       the guide as-is, only used to improve the tour. -->
+  <div class="rv-window rv-scroll mt-14">
+    <label for="owner-note" class="rv-window-title"><span data-type>▶ SECRET MESSAGE TO THE OWNER</span></label>
+    <p class="mb-3 font-sans text-sm leading-relaxed text-gray-300">
+      Anything that bothered you, or something we could do better? Big or small,
+      we would love to know.
+    </p>
+    <p class="mb-4 border-l-4 border-nes-cyan bg-[#0b1a1d] px-3 py-2 font-sans text-sm leading-relaxed text-nes-white">
+      🔒 Only the owner of OTAtrip Guide reads this. We will <strong>not pass it on to your guide directly</strong>.
+      We use what you tell us to make the tour better for future guests.
+    </p>
+    <textarea
+      id="owner-note"
+      class="rv-input rv-textarea mb-3"
+      maxlength={MAX_OWNER_NOTE_LENGTH}
+      placeholder="Optional. Anything at all helps."
+    ></textarea>
+    <button type="button" id="owner-send" class="nes-btn nes-btn-invert w-full whitespace-normal text-center">
+      SEND TO OWNER
+    </button>
+    <p id="owner-status" class="mt-3 min-h-[1.25rem] font-sans text-sm" aria-live="polite"></p>
+  </div>
 </div>
 
 <script
@@ -295,32 +206,20 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
   define:vars={{
     tourData,
     fixedTour: tour ? tour.slug : '',
-    maxWords: MAX_WORDS,
     maxGuideNameLength: MAX_GUIDE_NAME_LENGTH,
-    axisKeys: RATING_AXES.map((axis) => axis.key),
-    templates: TEMPLATES,
     logEndpoint: REVIEW_LOG_ENDPOINT,
-    minDraftLength: MIN_DRAFT_LENGTH,
     logoDir: LOGO_DIR,
     maxOwnerNoteLength: MAX_OWNER_NOTE_LENGTH,
     contactEmail: CONTACT_EMAIL,
   }}
 >
   (function () {
-    var guideInput = document.getElementById('guide');
-    var makeBtn = document.getElementById('make-btn');
     var destText = document.getElementById('dest-text');
     var destLink = document.getElementById('dest-link');
     var destNote = document.getElementById('dest-note');
     var destLogo = document.getElementById('dest-logo');
     var googleLink = document.getElementById('google-link');
-    var draft = document.getElementById('draft');
     var result = document.getElementById('result');
-    var copyStatus = document.getElementById('copy-status');
-    var copyHint = document.getElementById('copy-hint');
-    var formError = document.getElementById('form-error');
-    var wordCount = document.getElementById('word-count');
-    var itemGet = document.querySelector('.rv-itemget');
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Title screen: the dialogue line types itself once the stars have landed.
@@ -419,17 +318,9 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       }, 1600);
     }
 
-    /** Restart a one-shot CSS animation (e.g. the item-get pop). */
-    function replay(el, className) {
-      if (!el || reduceMotion) return;
-      el.classList.remove(className);
-      void el.offsetWidth; // force reflow so the animation starts over
-      el.classList.add(className);
-    }
-
-    // ?g=Shumpei fills the name in, so a guide can hand over a ready-made link.
-    var requestedGuide = new URLSearchParams(window.location.search).get('g');
-    if (requestedGuide) guideInput.value = requestedGuide.slice(0, maxGuideNameLength);
+    // ?g=Shumpei on the link a guide hands over. Never shown and never put
+    // into a review: it only tells the owner's log whose tour this was.
+    var guide = (new URLSearchParams(window.location.search).get('g') || '').trim().slice(0, maxGuideNameLength);
 
     function checked(name) {
       var field = document.querySelector('input[name="' + name + '"]:checked');
@@ -440,16 +331,12 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       return fixedTour || checked('tour');
     }
 
-    document.querySelectorAll('input[name="tour"], input[name="source"]').forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        formError.classList.add('hidden');
-      });
-    });
-
     /**
-     * The "last step" box for the site the guest booked through. Viator,
+     * Where the review goes for the site the guest booked through. Viator,
      * Klook and Airbnb hand out no review links: Viator guests go to
      * TripAdvisor (same group), the others get directions to their app.
+     * These texts say where to go and how the form works, never what to write
+     * or which rating to give.
      */
     function destinationFor(source, tour) {
       if (source === 'getyourguide') {
@@ -457,45 +344,48 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
           return {
             key: 'getyourguide',
             logo: 'getyourguide.png',
-            text: 'Last step: open GetYourGuide and <strong>paste</strong> your review there.',
-            label: 'GO TO GETYOURGUIDE \u25B6',
+            text: 'Your review goes on <strong>GetYourGuide</strong>.',
+            label: 'GO TO GETYOURGUIDE ▶',
             url: tour.getyourguide,
             note:
-              'There: pick your stars, then press and hold the text box and tap Paste. ' +
+              'There: pick your stars and add a comment if you like. ' +
               'Sign in with the account you booked with.',
           };
         }
         return {
           logo: 'getyourguide.png',
           text:
-            'Last step: open the <strong>GetYourGuide app</strong> (or their review email), ' +
-            'find this tour and <strong>paste</strong> your review.',
+            'Open the <strong>GetYourGuide app</strong> (or their review email), ' +
+            'find this tour under Bookings and leave your review there.',
         };
       }
       if (source === 'airbnb') {
         return {
           logo: 'airbnb.svg',
           text:
-            'Last step: open the <strong>Airbnb app</strong>, tap Trips, pick this experience ' +
-            'and <strong>paste</strong> your review.',
+            'Open the <strong>Airbnb app</strong>, tap Trips, pick this experience ' +
+            'and leave your review there.',
         };
       }
       if (source === 'klook') {
         return {
           logo: 'klook.svg',
           text:
-            'Last step: open the <strong>Klook app</strong>, tap Account, then Reviews, ' +
-            'pick this tour and <strong>paste</strong> your review.',
+            'Open the <strong>Klook app</strong>, tap Account, then Reviews, ' +
+            'pick this tour and leave your review there.',
         };
       }
       return {
         key: 'tripadvisor',
         logo: 'tripadvisor.svg',
-        text: 'Last step: open TripAdvisor and <strong>paste</strong> your review there.',
-        label: 'GO TO TRIPADVISOR \u25B6',
+        text:
+          source === 'other'
+            ? '<strong>TripAdvisor</strong> takes reviews from everyone, wherever you booked.'
+            : 'Your review goes on <strong>TripAdvisor</strong>.',
+        label: 'GO TO TRIPADVISOR ▶',
         url: tour.tripadvisor,
         note:
-          'There: pick your rating, then press and hold the text box and tap Paste. ' +
+          'There: pick your rating and write a few sentences. ' +
           'You will need to sign in (Google or Apple works).',
       };
     }
@@ -517,105 +407,8 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       }
     }
 
-    // Cap word picks: once the limit is hit, the rest are disabled.
-    var wordBoxes = Array.prototype.slice.call(document.querySelectorAll('input[name="word"]'));
-    wordBoxes.forEach(function (box) {
-      box.addEventListener('change', function () {
-        var count = wordBoxes.filter(function (b) { return b.checked; }).length;
-        wordBoxes.forEach(function (b) {
-          b.disabled = !b.checked && count >= maxWords;
-        });
-        wordCount.textContent = String(count);
-        wordCount.parentElement.classList.toggle('is-full', count >= maxWords);
-      });
-    });
-
-    function pick(list) {
-      return list[Math.floor(Math.random() * list.length)];
-    }
-
-    function capitalize(text) {
-      return text.charAt(0).toUpperCase() + text.slice(1);
-    }
-
-    function joinWords(words) {
-      var lower = words.map(function (w) { return w.toLowerCase(); });
-      if (lower.length < 2) return lower.join('');
-      return lower.slice(0, -1).join(', ') + ' and ' + lower[lower.length - 1];
-    }
-
-    function buildDraft() {
-      var guide = guideInput.value.trim();
-      var words = wordBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-      var tour = tourData[tourSlug()];
-
-      function fill(text) {
-        return text
-          .replace(/\{G\}/g, guide || 'Our guide')
-          .replace(/\{g\}/g, guide || 'our guide')
-          .replace(/\{t\}/g, tour.shortName)
-          .replace(/\{W\}/g, capitalize(joinWords(words)))
-          .replace(/\{w\}/g, joinWords(words));
-      }
-
-      var sentences = [fill(pick(words.length ? templates.openerWithWords : templates.openerNoWords))];
-      axisKeys.forEach(function (key) {
-        var level = checked('axis_' + key);
-        if (level) sentences.push(fill(pick(templates[key][level])));
-      });
-      var closer = pick(templates.closer);
-
-      // Top up short drafts so review sites do not reject them as too short.
-      var padding = templates.padding.slice().sort(function () { return Math.random() - 0.5; });
-      while (padding.length && (sentences.join(' ') + ' ' + closer).length < minDraftLength) {
-        sentences.push(padding.shift());
-      }
-
-      sentences.push(closer);
-      return sentences.join(' ');
-    }
-
-    function fitDraft() {
-      // Grow to fit, so the whole draft is visible without scrolling the box.
-      draft.style.height = 'auto';
-      draft.style.height = draft.scrollHeight + 4 + 'px';
-    }
-
-    function fallbackCopy() {
-      draft.select();
-      draft.setSelectionRange(0, draft.value.length);
-      try {
-        return document.execCommand('copy');
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function copyDraft() {
-      var done = function () {
-        copyStatus.textContent = '\u2714 Copied! One step left: paste it.';
-        replay(itemGet, 'is-playing');
-      };
-      var failed = function () {
-        copyStatus.textContent = 'Could not copy automatically.';
-        copyHint.textContent = 'Please press and hold the text below to copy it.';
-        copyHint.classList.remove('hidden');
-      };
-      // Clear first, so a repeat copy visibly blinks and the guest sees it happen.
-      copyStatus.textContent = '';
-      copyHint.textContent = '';
-      copyHint.classList.add('hidden');
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(draft.value).then(done, function () {
-          fallbackCopy() ? done() : failed();
-        });
-      } else {
-        fallbackCopy() ? done() : failed();
-      }
-    }
-
-    // One id per page view, so pressing submit again updates the same
-    // spreadsheet row instead of adding a new one.
+    // One id per page view, so every send from this visit lands on the same
+    // spreadsheet row.
     var visitId = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
 
     /**
@@ -624,77 +417,63 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
      * see the reply, and a failure must never get in the guest's way.
      */
     function log(payload) {
-      if (!logEndpoint) return;
+      if (!logEndpoint) return Promise.resolve();
       payload.id = visitId;
+      payload.company = document.getElementById('company').value;
       try {
-        fetch(logEndpoint, {
+        return fetch(logEndpoint, {
           method: 'POST',
           mode: 'no-cors',
           keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
         }).catch(function () {});
-      } catch (e) {}
-    }
-
-    function logAnswers() {
-      var ratings = {};
-      axisKeys.forEach(function (key) {
-        ratings[key] = checked('axis_' + key);
-      });
-      log({
-        type: 'submit',
-        tour: tourSlug(),
-        words: wordBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }),
-        ratings: ratings,
-        source: checked('source'),
-        guide: guideInput.value.trim().slice(0, maxGuideNameLength),
-        draft: draft.value,
-        company: document.getElementById('company').value,
-      });
-    }
-
-    function makeReview() {
-      // The draft is shown before copying: the fallback copy needs visible text.
-      draft.value = buildDraft();
-      fitDraft();
-      copyDraft();
-    }
-
-    makeBtn.addEventListener('click', function () {
-      var missing = !tourSlug()
-        ? 'Please choose which tour you joined.'
-        : !checked('source')
-          ? 'Please tell us where you booked, so we can send you to the right page.'
-          : '';
-      if (missing) {
-        formError.textContent = missing;
-        formError.classList.remove('hidden');
-        formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
+      } catch (e) {
+        return Promise.resolve();
       }
-      formError.classList.add('hidden');
-      result.classList.remove('hidden');
+    }
+
+    /**
+     * The row for this visit: tour, booking site and guide. The script behind
+     * the endpoint still calls this a "submit" and has columns for words,
+     * ratings and a draft; those now stay empty.
+     */
+    function logVisit() {
+      if (!tourSlug()) return Promise.resolve();
+      return log({ type: 'submit', tour: tourSlug(), words: [], ratings: {}, source: checked('source'), guide: guide, draft: '' });
+    }
+
+    var sourceTracked = false;
+    function update() {
+      if (!tourSlug() || !checked('source')) return;
+      var firstTime = result.classList.contains('hidden');
       showDestination();
-      makeReview();
-      logAnswers();
-      makeBtn.textContent = 'UPDATE MY REVIEW \u25B6';
-      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (window.track) window.track('review_helper_submit', { tour: tourSlug() });
+      result.classList.remove('hidden');
+      logVisit();
+      if (firstTime) {
+        result.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      }
+      if (!sourceTracked && window.track) {
+        sourceTracked = true;
+        window.track('review_helper_source', { tour: tourSlug(), source: checked('source') });
+      }
+    }
+
+    document.querySelectorAll('input[name="tour"], input[name="source"]').forEach(function (radio) {
+      radio.addEventListener('change', update);
     });
 
-    document.getElementById('reshuffle').addEventListener('click', makeReview);
-    document.getElementById('copy-again').addEventListener('click', copyDraft);
-    // Send the final text too: the guest may have reworded or edited it.
     destLink.addEventListener('click', function () {
-      // Copy once more on the way out, so an edit made in the box (or a first
-      // copy the browser refused) still ends up on the clipboard.
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(draft.value).catch(function () {});
-      }
-      log({ type: 'open', target: destLink.getAttribute('data-dest'), draft: draft.value });
+      log({ type: 'open', target: destLink.getAttribute('data-dest') });
       if (window.track) window.track('review_helper_open', { target: destLink.getAttribute('data-dest') });
     });
+
+    if (googleLink) {
+      googleLink.addEventListener('click', function () {
+        log({ type: 'open', target: 'google' });
+      });
+    }
+
     // Secret message to the owner. Unlike the fire-and-forget logs, the guest
     // is told whether it arrived, so a complaint is never silently lost.
     var ownerNote = document.getElementById('owner-note');
@@ -711,7 +490,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       ownerSending = false;
       ownerSend.disabled = false;
       if (ok) {
-        setOwnerStatus('text-nes-green', '\u2714 Sent. Thank you for telling us.');
+        setOwnerStatus('text-nes-green', '✔ Sent. Thank you for telling us.');
         ownerNote.value = '';
         ownerSend.textContent = 'SEND ANOTHER';
       } else {
@@ -734,26 +513,34 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       ownerSending = true;
       ownerSend.disabled = true;
       setOwnerStatus('text-gray-400', 'Sending...');
-      fetch(logEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          type: 'feedback',
-          id: visitId,
-          text: text,
-          company: document.getElementById('company').value,
-        }),
-      })
-        .then(function (response) { return response.json(); })
-        .then(function (data) { ownerResult(Boolean(data && data.ok)); })
-        .catch(function () { ownerResult(false); });
+      // A guest can write here without picking a booking site, so the row
+      // must first say which tour (and guide) the note is about: the owner's
+      // notification email reads it from there. Wait for that, but never
+      // more than a few seconds, then send the note itself.
+      var send = function () {
+        if (!ownerSending) return;
+        fetch(logEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'feedback',
+            id: visitId,
+            text: text,
+            company: document.getElementById('company').value,
+          }),
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (data) { ownerResult(Boolean(data && data.ok)); })
+          .catch(function () { ownerResult(false); });
+      };
+      var sent = false;
+      var once = function () {
+        if (sent) return;
+        sent = true;
+        send();
+      };
+      logVisit().then(once, once);
+      setTimeout(once, 4000);
     });
-
-    if (googleLink) {
-      googleLink.addEventListener('click', function () {
-        log({ type: 'open', target: 'google', draft: draft.value });
-      });
-    }
-    draft.addEventListener('input', fitDraft);
   })();
 </script>
