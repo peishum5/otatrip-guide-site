@@ -22,5 +22,5 @@ const { tour } = Astro.props;
   noIndex={true}
 >
   <ReviewHelper tour={tour} />
-  <NextTours place="review" exclude={tour.slug} />
+  <NextTours place="review" exclude={tour.slug} compact />
 </BaseLayout>

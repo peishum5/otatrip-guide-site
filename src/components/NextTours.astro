@@ -5,15 +5,22 @@
  *
  * - To suggest another experience (e.g. the shrine magic show), add one entry
  *   to NEXT_TOURS. The tour page must exist at `href`.
+ * - Duration and time of day come from data/tours.ts (matched by id), so they
+ *   cannot drift from the tour pages.
+ * - `compact` shows small rows instead of photo cards. Used on the review
+ *   helper, where the review buttons must stay the main thing on the page.
  * - Clicks are tracked as cta_click with label guest_next_<place>_<id>.
  */
 import PixelIcon from './PixelIcon.astro';
+import { TOURS } from '../data/tours';
 
 interface Props {
   /** Where the block is shown; used in the tracking label. */
   place: string;
   /** Slug of the tour the guest is on, so we don't suggest it again. */
   exclude?: string;
+  /** Small rows instead of photo cards. */
+  compact?: boolean;
 }
 
 const NEXT_TOURS = [
@@ -21,33 +28,68 @@ const NEXT_TOURS = [
     id: 'coffee-ceremony',
     name: 'Hands-On Coffee Ceremony with a Master',
     tagline: 'Hidden alley cafe near Nishiki Market. Brew two coffees yourself.',
-    time: 'Daytime',
-    duration: '70 minutes',
     href: '/tours/coffee-ceremony',
     photo: '/images/tours/coffee-ceremony/guests-kettles.jpg',
   },
   {
     id: 'shimogamo-manga-walk',
     name: 'Shimogamo Shrine & Manga Walk',
-    tagline: 'World Heritage shrine and forest, turned into your own manga print.',
-    time: 'Morning / Afternoon',
-    duration: '2 hours',
+    tagline: 'World Heritage shrine and forest, then a 4-panel manga starring you.',
     href: '/tours/shimogamo-manga-walk',
     photo: '/images/tours/shimogamo/photo-bridge.jpg',
     photoPosition: 'center 40%',
   },
 ];
 
-const { place, exclude } = Astro.props;
-const tours = NEXT_TOURS.filter((tour) => tour.id !== exclude);
+const { place, exclude, compact = false } = Astro.props;
+const tours = NEXT_TOURS.filter((tour) => tour.id !== exclude).map((tour) => {
+  const facts = TOURS.find((t) => t.id === tour.id);
+  if (!facts) throw new Error(`NextTours: "${tour.id}" is not in data/tours.ts`);
+  return { ...tour, time: facts.time, duration: facts.duration };
+});
 ---
 
-{tours.length > 0 && (
+{tours.length > 0 && compact && (
+  <section class="mx-auto max-w-2xl px-4 pb-12">
+    <p class="mb-1 font-pixel text-[0.65rem] text-nes-cyan">NEXT QUEST</p>
+    <p class="mb-4 font-sans text-sm leading-relaxed text-gray-300">
+      Still in Kyoto? More experiences from OTAtrip Guide.
+    </p>
+    <div class="flex flex-col gap-3">
+      {tours.map((tour) => (
+        <a
+          href={tour.href}
+          class="group flex items-stretch gap-3 border-2 border-nes-amber/50 bg-[#0d0d0d] transition-colors hover:border-nes-amber"
+          data-track-label={`guest_next_${place}_${tour.id}`}
+        >
+          <img
+            src={tour.photo}
+            alt=""
+            width="88"
+            height="88"
+            class="h-[88px] w-[88px] shrink-0 object-cover"
+            style={tour.photoPosition ? `object-position: ${tour.photoPosition}` : undefined}
+            loading="lazy"
+          />
+          <span class="flex min-w-0 flex-col justify-center py-2 pr-3">
+            <span class="font-dot text-base leading-snug text-nes-white">{tour.name}</span>
+            <span class="mt-1 flex flex-wrap items-center gap-x-3 font-dot text-sm text-gray-300">
+              <span class="inline-flex items-center gap-1.5"><PixelIcon name="clock" size={14} />{tour.duration}</span>
+              <span class="text-nes-amber group-hover:underline">SEE DETAILS &gt;</span>
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+{tours.length > 0 && !compact && (
   <section class="mx-auto max-w-3xl px-4 pb-14">
     <p class="mb-2 font-pixel text-[0.8rem] text-nes-cyan">NEXT QUEST</p>
     <h2 class="mb-2 font-sans text-2xl font-bold leading-tight text-nes-white">More of Kyoto, by day</h2>
     <p class="mb-6 font-sans text-sm leading-relaxed text-gray-300">
-      Still in Kyoto for a few days? More small-group experiences from OTAtrip Guide.
+      Still in Kyoto for a few days? More experiences from OTAtrip Guide.
     </p>
     <div class="grid gap-5 sm:grid-cols-2">
       {tours.map((tour) => (
