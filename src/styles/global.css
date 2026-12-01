@@ -779,6 +779,24 @@
     font-size: 0.625rem;
   }
 
+  /* Folded private note to the owner: a quiet text link, not a window */
+  .rv-secret > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #9ca3af;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: #4b5563;
+  }
+  .rv-secret > summary::-webkit-details-marker { display: none; }
+  .rv-secret[open] > summary { color: var(--color-nes-white); }
+  .rv-secret .rv-textarea { min-height: 6.5rem; }
+
   /* Title-screen dialogue and the "go to" box: a little tighter than the default */
   .rv-final { padding: 1rem 1rem 1.1rem; }
 

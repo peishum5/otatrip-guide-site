@@ -174,31 +174,31 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     <input type="text" id="company" tabindex="-1" autocomplete="off" />
   </div>
 
-  <!-- Private note to the owner. Always on the page, for every guest, and
-       separate from the public review: it never replaces or blocks the review
-       buttons above. Goes to the owner-only spreadsheet; it is not handed to
-       the guide as-is, only used to improve the tour. -->
-  <div class="rv-window rv-scroll mt-14">
-    <label for="owner-note" class="rv-window-title"><span data-type>▶ SECRET MESSAGE TO THE OWNER</span></label>
-    <p class="mb-3 font-sans text-sm leading-relaxed text-gray-300">
-      Anything that bothered you, or something we could do better? Big or small,
-      we would love to know.
-    </p>
-    <p class="mb-4 border-l-4 border-nes-cyan bg-[#0b1a1d] px-3 py-2 font-sans text-sm leading-relaxed text-nes-white">
-      🔒 Only the owner of OTAtrip Guide reads this. We will <strong>not pass it on to your guide directly</strong>.
-      We use what you tell us to make the tour better for future guests.
-    </p>
-    <textarea
-      id="owner-note"
-      class="rv-input rv-textarea mb-3"
-      maxlength={MAX_OWNER_NOTE_LENGTH}
-      placeholder="Optional. Anything at all helps."
-    ></textarea>
-    <button type="button" id="owner-send" class="nes-btn nes-btn-invert w-full whitespace-normal text-center">
-      SEND TO OWNER
-    </button>
-    <p id="owner-status" class="mt-3 min-h-[1.25rem] font-sans text-sm" aria-live="polite"></p>
-  </div>
+  <!-- Private note to the owner. On the page for every guest, and separate
+       from the public review: it never replaces or blocks the review buttons
+       above. Kept small and folded on purpose, so the review stays the one
+       thing this page asks for. Goes to the owner-only spreadsheet; it is not
+       handed to the guide as-is, only used to improve the tour. -->
+  <details class="rv-secret mt-12">
+    <summary>Something we could do better? Tell the owner privately</summary>
+    <div class="mt-4">
+      <p class="mb-3 font-sans text-sm leading-relaxed text-gray-400">
+        🔒 Only the owner of OTAtrip Guide reads this. We will not pass it on to your guide directly.
+        We use it to make the tour better for future guests.
+      </p>
+      <label for="owner-note" class="sr-only">Private message to the owner</label>
+      <textarea
+        id="owner-note"
+        class="rv-input rv-textarea mb-3"
+        maxlength={MAX_OWNER_NOTE_LENGTH}
+        placeholder="Optional. Anything at all helps."
+      ></textarea>
+      <button type="button" id="owner-send" class="nes-btn nes-btn-outline w-full whitespace-normal text-center">
+        SEND TO OWNER
+      </button>
+      <p id="owner-status" class="mt-3 min-h-[1.25rem] font-sans text-sm" aria-live="polite"></p>
+    </div>
+  </details>
 </div>
 
 <script
