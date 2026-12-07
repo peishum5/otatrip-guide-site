@@ -26,6 +26,7 @@ import {
   tripadvisorUrlFor,
   type ReviewTour,
 } from '../config/reviewHelper';
+import { localPicksFor } from '../config/localPicks';
 
 interface Props {
   /** Fixed tour, when the guest arrived from a tour-specific QR code. */
@@ -33,6 +34,10 @@ interface Props {
 }
 
 const { tour = null } = Astro.props;
+
+// Nearby places listed further down the page (LocalPicks). The title screen
+// only points to them; they are there for every guest, review or not.
+const localPicks = localPicksFor(tour?.slug);
 
 const tourData = Object.fromEntries(
   (tour ? [tour] : TOURS).map((t) => [
@@ -82,6 +87,14 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         <li><span class="rv-step-num">3</span><span><strong>WRITE</strong> it your way</span></li>
       </ol>
     </div>
+    {/* Not a link on purpose: the review comes first on this page, and the
+        list of places sits below it. A shortcut here would let guests skip
+        the review. The list is still there for everyone, nothing to do first. */}
+    {localPicks && (
+      <p class="rv-reveal mt-5 font-dot text-sm text-gray-300" style="--d: 1.35s">
+        + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area}, further down this page
+      </p>
+    )}
   </div>
 </section>
 
@@ -101,7 +114,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     </fieldset>
   )}
 
-  <fieldset class="rv-window rv-scroll">
+  <fieldset id="review-start" class="rv-window rv-scroll scroll-mt-20">
     <legend class="rv-window-title" data-type>▶ WHERE DID YOU BOOK?</legend>
     <p class="mb-4 font-sans text-sm text-gray-300" data-type>Tap one. Your review goes on that site.</p>
     <div class="grid grid-cols-2 gap-2.5">
@@ -466,6 +479,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     destLink.addEventListener('click', function () {
       log({ type: 'open', target: destLink.getAttribute('data-dest') });
       if (window.track) window.track('review_helper_open', { target: destLink.getAttribute('data-dest') });
+      window.rvReviewOpened = true;
     });
 
     if (googleLink) {

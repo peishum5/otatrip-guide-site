@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ReviewHelper from '../../../components/ReviewHelper.astro';
+import LocalPicks from '../../../components/LocalPicks.astro';
 import NextTours from '../../../components/NextTours.astro';
 import { TOURS } from '../../../config/reviewHelper';
 
@@ -22,5 +23,6 @@ const { tour } = Astro.props;
   noIndex={true}
 >
   <ReviewHelper tour={tour} />
+  <LocalPicks tour={tour.slug} />
   <NextTours place="review" exclude={tour.slug} compact />
 </BaseLayout>
