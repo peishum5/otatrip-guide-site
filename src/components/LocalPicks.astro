@@ -1,0 +1,65 @@
+---
+/**
+ * "Where to go next": a short list of nearby places, on the post-tour review
+ * page. It gives guests one more reason to open the link on the card.
+ *
+ * Shown to every visitor, with nothing to do first. It must never be tied to
+ * writing a review (not unlocked by it, not offered as thanks for it): review
+ * sites forbid giving anything in exchange for a review. See config/localPicks.ts.
+ */
+import { localPicksFor, mapUrlFor } from '../config/localPicks';
+
+interface Props {
+  tour: string;
+}
+
+const { tour } = Astro.props;
+const list = localPicksFor(tour);
+---
+
+{list && (
+  <section id="local-picks" class="mx-auto max-w-2xl scroll-mt-20 px-4 pb-12" data-tour={tour}>
+    <p class="mb-1 font-pixel text-[0.65rem] text-nes-cyan">SIDE QUEST</p>
+    <h2 class="mb-1 font-dot text-xl leading-snug text-nes-white">Where to go next, near {list.area}</h2>
+    <p class="mb-4 font-sans text-sm leading-relaxed text-gray-300">
+      Spots where locals actually go. No ads, no tie-ins. Check today's hours on the map before you walk over.
+    </p>
+    <ul class="flex flex-col gap-3">
+      {list.picks.map((pick) => (
+        <li>
+          <a
+            href={mapUrlFor(pick)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lp-row group block border-2 border-nes-amber/50 bg-[#0d0d0d] px-4 py-3 transition-colors hover:border-nes-amber"
+            data-pick={pick.id}
+          >
+            <span class="block font-pixel text-[0.6rem] leading-relaxed text-nes-amber">{pick.kind}</span>
+            <span class="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span class="font-dot text-lg leading-snug text-nes-white">{pick.name}</span>
+              <span class="font-sans text-sm text-gray-400" lang="ja">{pick.nameJa}</span>
+            </span>
+            <span class="mt-1 block font-sans text-sm leading-relaxed text-gray-300">{pick.why}</span>
+            <span class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-dot text-sm">
+              {pick.notes && pick.notes.map((note) => <span class="text-gray-400">· {note}</span>)}
+              <span class="ml-auto text-nes-amber group-hover:underline">MAP &gt;</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script is:inline>
+  // Count taps on each place, so we can see whether the list gets used.
+  (function () {
+    var section = document.getElementById('local-picks');
+    if (!section) return;
+    section.addEventListener('click', function (event) {
+      var target = event.target instanceof Element ? event.target.closest('[data-pick]') : null;
+      if (!target || !window.track) return;
+      window.track('review_picks_click', { tour: section.getAttribute('data-tour'), pick: target.getAttribute('data-pick') });
+    });
+  })();
+</script>

@@ -26,6 +26,7 @@ import {
   tripadvisorUrlFor,
   type ReviewTour,
 } from '../config/reviewHelper';
+import { localPicksFor } from '../config/localPicks';
 
 interface Props {
   /** Fixed tour, when the guest arrived from a tour-specific QR code. */
@@ -33,6 +34,10 @@ interface Props {
 }
 
 const { tour = null } = Astro.props;
+
+// Nearby places listed further down the page (LocalPicks). The title screen
+// only points to them; they are there for every guest, review or not.
+const localPicks = localPicksFor(tour?.slug);
 
 const tourData = Object.fromEntries(
   (tour ? [tour] : TOURS).map((t) => [
@@ -82,6 +87,16 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         <li><span class="rv-step-num">3</span><span><strong>WRITE</strong> it your way</span></li>
       </ol>
     </div>
+    {localPicks && (
+      <a
+        href="#local-picks"
+        class="rv-reveal mt-5 inline-block font-dot text-sm text-nes-amber underline underline-offset-4"
+        style="--d: 1.35s"
+        data-track-label="review_picks_teaser"
+      >
+        + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area} ▼
+      </a>
+    )}
   </div>
 </section>
 
