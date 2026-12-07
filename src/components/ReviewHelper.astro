@@ -87,15 +87,13 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         <li><span class="rv-step-num">3</span><span><strong>WRITE</strong> it your way</span></li>
       </ol>
     </div>
+    {/* Not a link on purpose: the review comes first on this page, and the
+        list of places sits below it. A shortcut here would let guests skip
+        the review. The list is still there for everyone, nothing to do first. */}
     {localPicks && (
-      <a
-        href="#local-picks"
-        class="rv-reveal mt-5 inline-block font-dot text-sm text-nes-amber underline underline-offset-4"
-        style="--d: 1.35s"
-        data-track-label="review_picks_teaser"
-      >
-        + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area} ▼
-      </a>
+      <p class="rv-reveal mt-5 font-dot text-sm text-gray-300" style="--d: 1.35s">
+        + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area}, further down this page
+      </p>
     )}
   </div>
 </section>
@@ -116,7 +114,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     </fieldset>
   )}
 
-  <fieldset class="rv-window rv-scroll">
+  <fieldset id="review-start" class="rv-window rv-scroll scroll-mt-20">
     <legend class="rv-window-title" data-type>▶ WHERE DID YOU BOOK?</legend>
     <p class="mb-4 font-sans text-sm text-gray-300" data-type>Tap one. Your review goes on that site.</p>
     <div class="grid grid-cols-2 gap-2.5">
@@ -481,6 +479,7 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     destLink.addEventListener('click', function () {
       log({ type: 'open', target: destLink.getAttribute('data-dest') });
       if (window.track) window.track('review_helper_open', { target: destLink.getAttribute('data-dest') });
+      window.rvReviewOpened = true;
     });
 
     if (googleLink) {

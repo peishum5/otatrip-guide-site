@@ -3,6 +3,9 @@
  * "Where to go next": a short list of nearby places, on the post-tour review
  * page. It gives guests one more reason to open the link on the card.
  *
+ * It sits below the review part on purpose and has no shortcut from the top
+ * of the page: the review is the main thing, this is the extra.
+ *
  * Shown to every visitor, with nothing to do first. It must never be tied to
  * writing a review (not unlocked by it, not offered as thanks for it): review
  * sites forbid giving anything in exchange for a review. See config/localPicks.ts.
@@ -24,6 +27,15 @@ const list = localPicksFor(tour);
     <p class="mb-4 font-sans text-sm leading-relaxed text-gray-300">
       Spots where locals actually go. No ads, no tie-ins. Check today's hours on the map before you walk over.
     </p>
+    {/* The review is what this page is for. Same nudge for every guest. */}
+    <a
+      href="#review-start"
+      class="mb-4 block border-2 border-nes-cyan/60 px-4 py-3 font-sans text-sm leading-relaxed text-nes-white transition-colors hover:border-nes-cyan"
+      data-track-label="review_picks_back_to_review"
+    >
+      <span class="font-pixel text-[0.6rem] text-nes-cyan">FIRST ▲</span>
+      <span class="ml-1">Not reviewed yet? It takes about a minute. Tap here to go back up.</span>
+    </a>
     <ul class="flex flex-col gap-3">
       {list.picks.map((pick) => (
         <li>
@@ -59,7 +71,17 @@ const list = localPicksFor(tour);
     section.addEventListener('click', function (event) {
       var target = event.target instanceof Element ? event.target.closest('[data-pick]') : null;
       if (!target || !window.track) return;
-      window.track('review_picks_click', { tour: section.getAttribute('data-tour'), pick: target.getAttribute('data-pick') });
+      // "stage" tells us whether the list pulls guests away before the review:
+      // before_pick = no booking site chosen yet, after_pick = chosen,
+      // after_open = already went on to the review site.
+      var stage = window.rvReviewOpened
+        ? 'after_open'
+        : document.querySelector('input[name="source"]:checked') ? 'after_pick' : 'before_pick';
+      window.track('review_picks_click', {
+        tour: section.getAttribute('data-tour'),
+        pick: target.getAttribute('data-pick'),
+        stage: stage,
+      });
     });
   })();
 </script>
