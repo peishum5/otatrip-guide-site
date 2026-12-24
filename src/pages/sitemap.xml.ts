@@ -11,6 +11,7 @@ const STATIC_ROUTES = [
   '/tours/shimogamo-manga-walk',
   '/tours/coffee-ceremony',
   '/tours/tea-ceremony',
+  '/tours/shinto-magic-show',
   '/blog',
   '/guide',
   '/groups',
