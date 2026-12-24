@@ -134,7 +134,7 @@ export const AREAS: Area[] = [
       { src: '/images/blog/inline/pontocho-night.jpg', label: 'Pontocho' },
     ],
     articles: ['food/nishiki-market', 'food/izakaya-etiquette', 'food/what-to-eat-kyoto'],
-    tours: ['izakaya-hopping', 'coffee-ceremony', 'tea-ceremony'],
+    tours: ['izakaya-hopping', 'coffee-ceremony', 'tea-ceremony', 'shinto-magic-show'],
     mapsQuery: 'Nishiki Market Kyoto',
   },
   {

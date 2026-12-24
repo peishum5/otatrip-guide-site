@@ -1,0 +1,365 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BookingWidget from '../../components/BookingWidget.astro';
+import StickyBookBar from '../../components/StickyBookBar.astro';
+import GroupCTA from '../../components/GroupCTA.astro';
+import ReviewsSection from '../../components/ReviewsSection.astro';
+import { BOKUN_LOADER_SRC, CONTACT_EMAIL } from '../../config/site';
+
+/** Bokun Experience ID for "Kyoto: Hidden Shinto Night Experience & Close-Up Magic Show". */
+const BOKUN_EXPERIENCE_ID: string = '1393725';
+
+const highlights = [
+  '80-minute seated Shinto cultural storytelling & live close-up magic show (max 8 guests)',
+  'Front-row table seats inches from the illusions — and sometimes right in your own hands',
+  'Learn what Shinto is and the meaning behind shrine customs in clear, simple English',
+  'Practice real bowing and clapping etiquette before visiting Fushimi Inari or Yasaka Shrine',
+  '100% indoors near Kawaramachi-Sanjo and Pontocho — ideal after dinner or on rainy nights',
+  'Hosted by award-winning Japanese magician & Kyoto guide Shumpei, with Q&A and photo time',
+];
+
+const timeline = [
+  {
+    time: '19:50',
+    desc: 'Arrive at our hidden space "das" (4F Bunmeido Building, Kawaramachi-Sanjo) and take your front-row seat around one intimate 8-seat close-up table.',
+  },
+  {
+    time: '20:00',
+    desc: 'Welcome & Shinto introduction. Discover Japan’s indigenous worldview of nature and gratitude — no dry lecture, just clear storytelling from a local host.',
+  },
+  {
+    time: '+10m',
+    desc: 'Walk through a shrine visit from your seat: the torii gate, water purification, coin offerings, fortune slips, sacred tree, and inner mirror — each brought to life through interactive close-up illusions with synchronized lighting and sound.',
+  },
+  {
+    time: '+55m',
+    desc: 'Shrine etiquette in practice. Learn and try authentic bowing and clapping customs you can use at Fushimi Inari or Yasaka Shrine the very next day.',
+  },
+  {
+    time: '+70m',
+    desc: 'Relaxed Q&A, local Kyoto tips from your host, and dedicated photo time together before wrapping up around 21:20.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is this a walking tour or a seated show?',
+    a: 'It is a 100% indoor, seated close-up experience strictly limited to 8 guests. There is no walking in the rain or cold, and no distant stage — every guest sits right at the table.',
+  },
+  {
+    q: 'Is it a religious ceremony?',
+    a: 'No. This is a respectful artistic and cultural introduction to Shinto philosophy and shrine customs through live close-up illusions, open to guests of all backgrounds.',
+  },
+  {
+    q: 'Do I need to speak Japanese or know about Shinto beforehand?',
+    a: 'Not at all. The entire experience is hosted in clear, simple English, and the visual close-up magic speaks for itself.',
+  },
+  {
+    q: 'How much does it cost, and what is the cancellation policy?',
+    a: 'It is a flat ¥12,000 per person regardless of group size. Free cancellation is available up to 24 hours before the show starts. Food and drinks are not included.',
+  },
+  {
+    q: 'Can children join? Is the venue wheelchair accessible?',
+    a: 'Guests aged 6 and over are welcome with an adult (the show runs from 20:00 to 21:20). Please note that the venue is on the 4th floor and is not wheelchair accessible.',
+  },
+  {
+    q: 'Can I take photos or videos?',
+    a: 'Please refrain from filming during the live performance so we can keep the mystery intact for everyone. We include dedicated photo time with your host at the end.',
+  },
+  {
+    q: 'What if I arrive late?',
+    a: 'Please arrive by 19:50 (10 minutes before the 20:00 sharp start). Because the room is intimate and the show follows a continuous arc, latecomers may not be able to enter once the show begins.',
+  },
+];
+---
+
+<BaseLayout
+  title="Hidden Shinto Night Experience & Close-Up Magic Show — Kyoto | OTAtrip Guide"
+  description="Sit inches from live close-up magic in a hidden 8-seat Kyoto room (Arcane@das). Discover Shinto philosophy and shrine customs in clear English at 8:00 PM near Pontocho."
+  canonical="/tours/shinto-magic-show"
+  ogImage="/images/tours/shinto-magic-show/cover-shinto-washi.jpg"
+>
+  {BOKUN_EXPERIENCE_ID && (
+    <Fragment slot="head">
+      <script is:inline type="text/javascript" src={BOKUN_LOADER_SRC} async></script>
+    </Fragment>
+  )}
+
+  <!-- Hero -->
+  <section class="relative bg-nes-black overflow-hidden">
+    <img
+      src="/images/tours/shinto-magic-show/cover-shinto-washi.jpg"
+      alt="Close-up Shinto magic performance with traditional washi and vermilion seal at Arcane@das in Kyoto"
+      class="absolute inset-0 w-full h-full object-cover opacity-60"
+      loading="eager"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-nes-black via-nes-black/60 to-transparent"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4 py-24 md:py-32">
+      <p class="font-pixel text-[0.7rem] leading-relaxed text-nes-amber mb-4 rpg-prefix">NIGHT EXPERIENCE · ARCANE@DAS · KAWARAMACHI-SANJO</p>
+      <h1 class="font-dot text-4xl md:text-5xl text-nes-white leading-tight mb-5">
+        Hidden Shinto Night Experience &amp; Close-Up Magic Show
+      </h1>
+      <p class="font-sans text-gray-300 text-base leading-relaxed mb-8 max-w-xl">
+        When Kyoto’s shrines close after dark, step into a hidden 8-seat room near Pontocho.
+        Discover the quiet philosophy behind Japan’s Shinto shrines through interactive close-up illusions
+        performed inches from your eyes.
+      </p>
+      <div class="flex flex-wrap gap-x-8 gap-y-4 mb-8">
+        {[
+          { label: 'Duration', value: '80 minutes' },
+          { label: 'Group size', value: 'Max 8 guests' },
+          { label: 'Language', value: 'English' },
+          { label: 'Start time', value: '20:00' },
+          { label: 'Price', value: '¥12,000' },
+        ].map(item => (
+          <div>
+            <div class="font-dot text-xl text-nes-amber">{item.value}</div>
+            <div class="px-label text-gray-300 mt-1">{item.label.toUpperCase()}</div>
+          </div>
+        ))}
+      </div>
+      <a href="#booking" class="nes-btn nes-btn-gold" data-track-label="tour_hero_book_shinto-magic-show">BOOK YOUR SEAT</a>
+    </div>
+  </section>
+
+  <div class="max-w-4xl mx-auto px-4 py-12">
+
+    <!-- What is Shinto -->
+    <section class="mb-12">
+      <div class="dialogue-box">
+        <p class="px-eyebrow text-nes-cyan mb-3">// WHAT IS SHINTO?</p>
+        <p class="font-sans text-gray-300 text-sm leading-relaxed mb-3">
+          Shinto is Japan’s indigenous spiritual tradition — not a set of strict rules or dogma,
+          but a quiet worldview rooted in harmony with nature, gratitude, and the belief that sacred spirit
+          dwells in trees, water, and everyday moments.
+        </p>
+        <p class="font-sans text-gray-300 text-sm leading-relaxed">
+          Most travelers visit dozens of shrines without ever hearing the meaning behind the torii gate,
+          purification water, or bowing rituals. Instead of a dry lecture, this 80-minute night experience
+          lets you feel it firsthand right at the table — so your next visit to Fushimi Inari or Yasaka Shrine
+          comes alive.
+        </p>
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <h2 class="font-pixel text-[0.8rem] md:text-[0.9rem] leading-relaxed text-nes-amber">WHAT'S INCLUDED</h2>
+        <div class="flex-1 border-t border-gray-800"></div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-3">
+        {highlights.map(item => (
+          <div class="flex items-start gap-3 bg-neutral-900 border border-gray-800 px-4 py-3">
+            <span class="px-label text-nes-green shrink-0 pt-1">[OK]</span>
+            <span class="font-sans text-gray-300 text-sm leading-relaxed">{item}</span>
+          </div>
+        ))}
+      </div>
+      <p class="font-sans text-xs text-gray-400 mt-4">
+        Not included: hotel pickup/drop-off, food and drinks. Respectful artistic introduction to Shinto culture — not a religious ceremony.
+      </p>
+    </section>
+
+    <!-- Photo gallery -->
+    <section class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <h2 class="font-pixel text-[0.8rem] md:text-[0.9rem] leading-relaxed text-nes-amber">INSIDE THE ROOM</h2>
+        <div class="flex-1 border-t border-gray-800"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {[
+          {
+            src: '/images/tours/shinto-magic-show/cover-shinto-washi.jpg',
+            alt: 'Close-up magic moment with traditional washi paper and vermilion seal on the table',
+          },
+          {
+            src: '/images/tours/shinto-magic-show/intimate-closeup-room.jpg',
+            alt: 'Intimate 8-seat indoor theater table at Arcane@das in central Kyoto',
+          },
+          {
+            src: '/images/tours/shinto-magic-show/omamori-handoff.jpg',
+            alt: 'Interactive close-up magic happening right in a guest’s hands',
+          },
+          {
+            src: '/images/tours/shinto-magic-show/guests-washi-reaction.jpg',
+            alt: 'Guests smiling and reacting up close during the evening magic experience',
+          },
+        ].map(photo => (
+          <div class="aspect-[3/2] overflow-hidden border border-gray-800">
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              class="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <h2 class="font-pixel text-[0.8rem] md:text-[0.9rem] leading-relaxed text-nes-amber">HOW THE 80 MINUTES UNFOLD</h2>
+        <div class="flex-1 border-t border-gray-800"></div>
+      </div>
+      <div class="space-y-5">
+        {timeline.map(item => (
+          <div class="flex items-start gap-5">
+            <span class="font-pixel text-[0.625rem] text-nes-cyan shrink-0 w-14 text-right pt-1.5">{item.time}</span>
+            <div class="flex-1 border-l border-gray-700 pl-5 pb-3">
+              <p class="font-sans text-sm text-gray-300 leading-relaxed">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Host -->
+    <section class="mb-12">
+      <div class="border border-gray-800 bg-neutral-900 px-6 py-5">
+        <p class="px-eyebrow text-nes-amber mb-2">// YOUR HOST</p>
+        <p class="font-sans text-sm text-gray-300 leading-relaxed">
+          Hosted by <span class="text-nes-white font-semibold">Shumpei</span> — an award-winning Japanese close-up magician
+          (Bronze Award, Challengers’ LIVE 2026), Kyoto local of 13 years, and founder of OTAtrip Guide (8E6 Inc.).
+          Everything is shared in clear, welcoming English, and the visual illusions speak for themselves.
+        </p>
+      </div>
+    </section>
+
+    <!-- Meeting point -->
+    <section class="mb-12">
+      <div class="dialogue-box">
+        <p class="px-eyebrow text-nes-cyan mb-4">// VENUE &amp; MEETING POINT</p>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <p class="font-sans text-nes-white font-semibold text-sm mb-1">Arcane@das (4F Bunmeido Building)</p>
+            <p class="font-sans text-gray-400 text-xs leading-relaxed mb-3">
+              37 Daikoku-cho, Nakagyo-ku, Kyoto 604-8031 (〒604-8031 京都府京都市中京区大黒町37 文明堂ビル 4階) —
+              right at the Kawaramachi-Sanjo intersection, in the same building as Kissa Ashijima, a short walk from Pontocho and Gion.
+            </p>
+            <p class="font-sans text-gray-400 text-xs mb-3">
+              Head up to the 4th floor by 19:50 (10 minutes before the 20:00 sharp start), where your host will welcome you.
+            </p>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Arcane%40das+37+Daikoku-cho+Nakagyo-ku+Kyoto+604-8031"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-label text-nes-cyan hover:text-nes-amber transition-colors"
+            >
+              ▶ OPEN IN GOOGLE MAPS
+            </a>
+          </div>
+          <div class="space-y-2 font-dot text-base">
+            {[
+              { k: 'Start time', v: '20:00 (arrive 19:50)' },
+              { k: 'Duration', v: '80 minutes (indoors)' },
+              { k: 'Group size', v: 'Max 8 guests' },
+              { k: 'Price', v: '¥12,000 / guest' },
+              { k: 'Season opens', v: 'February 1, 2027' },
+            ].map(row => (
+              <div class="flex justify-between border-b border-gray-800 pb-2">
+                <span class="text-gray-400">{row.k}</span>
+                <span class="text-nes-white">{row.v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <h2 class="font-pixel text-[0.8rem] md:text-[0.9rem] leading-relaxed text-nes-amber">BOOK YOUR SEAT</h2>
+        <div class="flex-1 border-t border-gray-800"></div>
+      </div>
+      <p class="font-sans text-gray-300 text-sm mb-6">
+        Strictly limited to 8 seats per evening (daily at 20:00, starting February 1, 2027). Free cancellation up to 24 hours ahead.
+      </p>
+      {BOKUN_EXPERIENCE_ID ? (
+        <BookingWidget widgetPath={`experience-calendar/${BOKUN_EXPERIENCE_ID}`} />
+      ) : (
+        <div class="dialogue-box text-center py-8 px-6">
+          <p class="px-eyebrow text-nes-amber mb-3">// DIRECT BOOKING — OPENING FEB 1, 2027</p>
+          <p class="font-dot text-xl text-nes-white mb-3">¥12,000 per guest · Daily at 20:00 · Max 8 seats</p>
+          <p class="font-sans text-sm text-gray-300 leading-relaxed mb-6 max-w-lg mx-auto">
+            Our instant online calendar for the February 2027 season is being finalized.
+            Send us your preferred date and party size to hold seats directly with zero OTA fees.
+          </p>
+          <div class="flex flex-wrap justify-center gap-4">
+            <a href="/contact" class="nes-btn nes-btn-gold" data-track-label="shinto_magic_direct_inquiry">
+              REQUEST A DATE
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=Booking%20Request%20-%20Shinto%20Magic%20Show%20(Arcane%40das)`}
+              class="nes-btn nes-btn-outline"
+              data-track-label="shinto_magic_direct_email"
+            >
+              EMAIL US DIRECTLY
+            </a>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- Reviews -->
+    <ReviewsSection compact />
+
+    <!-- Group CTA -->
+    <GroupCTA />
+
+    <!-- FAQ -->
+    <section class="mb-12">
+      <div class="flex items-center gap-4 mb-6">
+        <h2 class="font-pixel text-[0.8rem] md:text-[0.9rem] leading-relaxed text-nes-amber">FAQ</h2>
+        <div class="flex-1 border-t border-gray-800"></div>
+      </div>
+      <div class="space-y-3">
+        {faqs.map(faq => (
+          <details class="border border-gray-800 bg-neutral-900 group">
+            <summary class="flex items-center justify-between px-5 py-4 cursor-pointer font-dot text-base md:text-lg leading-snug text-nes-white hover:text-nes-amber transition-colors">
+              {faq.q}
+              <span class="ml-4 text-gray-400 shrink-0 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-5 pb-4 font-sans text-sm text-gray-400 leading-relaxed border-t border-gray-800 pt-4">
+              {faq.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+  </div>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": ["TouristTrip", "Product"],
+    "name": "Hidden Shinto Night Experience & Close-Up Magic Show (Arcane@das)",
+    "description": "Sit inches from live close-up magic in a hidden 8-seat Kyoto room near Kawaramachi-Sanjo and Pontocho. Learn Shinto philosophy, practice real shrine customs, and enjoy an 80-minute seated illusion experience in English.",
+    "url": "https://otatrip.guide/tours/shinto-magic-show",
+    "image": "https://otatrip.guide/images/tours/shinto-magic-show/cover-shinto-washi.jpg",
+    "provider": { "@id": "https://otatrip.guide/#organization" },
+    "brand": { "@type": "Brand", "name": "Arcane@das / OTAtrip Guide" },
+    "touristType": ["First-time visitors", "Culture lovers", "Couples", "Small groups"],
+    "offers": {
+      "@type": "Offer",
+      "price": "12000",
+      "priceCurrency": "JPY",
+      "availability": "https://schema.org/InStock",
+      "validFrom": "2027-02-01",
+      "url": "https://otatrip.guide/tours/shinto-magic-show#booking"
+    }
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map(faq => ({
+      "@type": "Question",
+      "name": faq.q,
+      "acceptedAnswer": { "@type": "Answer", "text": faq.a }
+    }))
+  })} />
+  <StickyBookBar price="¥12,000" slug="shinto-magic-show" />
+</BaseLayout>

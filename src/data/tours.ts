@@ -18,7 +18,7 @@ export interface Tour {
   rating: string | null;
   reviews: string | null;
   price: string;
-  icon: 'lantern' | 'beer' | 'torii' | 'coffee' | 'matcha';
+  icon: 'lantern' | 'beer' | 'torii' | 'coffee' | 'matcha' | 'magic';
   href: string;
   photo: string;
   photoPosition?: string;
@@ -169,6 +169,34 @@ export const TOURS: Tour[] = [
       'Price: ¥12,000 per adult, ¥8,000 per child. Duration: about 80 minutes. Max 5 guests.',
       'Watch a full temae (tea preparation), whisk your own matcha, enjoy seasonal wagashi sweets, and taste three Japanese teas.',
       'Beginners welcome. Includes a handwritten certificate signed by the teacher.',
+    ],
+  },
+  {
+    id: 'shinto-magic-show',
+    name: 'Hidden Shinto Night Experience & Close-Up Magic Show',
+    tagline: 'Hidden 8-seat room at Arcane@das. Shinto storytelling & live close-up illusions.',
+    description: 'When Kyoto’s shrines close at night, step into a hidden 8-seat room near Kawaramachi-Sanjo and Pontocho. Learn Japan’s Shinto worldview and shrine customs through interactive close-up illusions inches from your eyes — 100% indoors.',
+    duration: '80 minutes',
+    groupSize: 'Max 8 guests',
+    time: 'Evening (20:00)',
+    rating: null,
+    reviews: null,
+    price: '¥12,000',
+    icon: 'magic',
+    href: '/tours/shinto-magic-show',
+    photo: '/images/tours/shinto-magic-show/cover-shinto-washi.jpg',
+    tags: ['Evening', 'Indoor', 'Magic Show', 'Shinto', 'Kawaramachi'],
+    highlights: [
+      'Front-row 8-seat indoor theater near Pontocho (Arcane@das)',
+      'Learn Shinto philosophy & real shrine etiquette in clear English',
+      'Interactive close-up magic inches away, plus Q&A & photo time',
+    ],
+    facts: [
+      '80-minute seated indoor Shinto cultural storytelling and live close-up magic show at Arcane@das (4F Bunmeido Building, 37 Daikoku-cho, Nakagyo-ku, Kyoto), in English.',
+      'Price: ¥12,000 per person (flat rate). Free cancellation up to 24 hours before start. Food and drinks not included.',
+      'Starts daily at 20:00 (arrive by 19:50); season opens February 1, 2027. Strictly limited to 8 guests.',
+      'Hosted by Shumpei, an award-winning Japanese close-up magician (Bronze Award, Challengers’ LIVE 2026) and Kyoto guide.',
+      'Respectful artistic introduction to Shinto culture and shrine customs through live illusions, not a religious ceremony. Venue is on the 4th floor and is not wheelchair accessible.',
     ],
   },
 ];

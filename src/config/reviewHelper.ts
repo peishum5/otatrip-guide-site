@@ -79,6 +79,10 @@ export const TOURS: ReviewTour[] = [
     getyourguide:
       'https://www.getyourguide.com/scan-review-qr?activity_id=1329761&utm_medium=offline&utm_source=supplier_review_link&utm_campaign=supplier_review_qrcode&utm_content=1329761',
   },
+  {
+    slug: 'shinto-magic-show',
+    name: 'Hidden Shinto Night Experience & Close-Up Magic Show',
+  },
 ];
 
 export function findTour(slug: string): ReviewTour | undefined {
