@@ -608,15 +608,6 @@
     100% { transform: translate(var(--drift, 0), 420px) rotate(540deg); opacity: 0; }
   }
 
-  /* Blinking "next" arrow at the end of the dialogue line */
-  .rv-caret {
-    display: inline-block;
-    margin-left: 0.35rem;
-    font-size: 0.7rem;
-    color: var(--color-nes-amber);
-    animation: blink 0.9s step-end infinite;
-  }
-
   /* Sections slide up one after another once the title has landed */
   .rv-reveal {
     animation: rv-reveal 0.45s ease-out both;
@@ -626,30 +617,6 @@
   @keyframes rv-reveal {
     from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: none; }
-  }
-
-  /* Scroll effect (only once the page script has run: html.rv-motion).
-     Each window fades up as it enters the screen; its question text then
-     types out with a block cursor. */
-  .rv-motion .rv-scroll {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-  }
-  .rv-motion .rv-scroll.is-in {
-    opacity: 1;
-    transform: none;
-  }
-
-  [data-type].is-typing::after {
-    content: '';
-    display: inline-block;
-    width: 0.55em;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: -0.12em;
-    background: currentColor;
-    animation: blink 0.5s step-end infinite;
   }
 
   /* RPG window: one per question */
@@ -721,7 +688,8 @@
     border-radius: 8px;
   }
 
-  .rv-chip:has(input:checked) {
+  .rv-chip:has(input:checked),
+  .rv-chip.is-picked {
     background: var(--color-nes-amber);
     border-color: var(--color-nes-amber);
     color: #0a0a0a;
@@ -744,41 +712,6 @@
     animation: rv-start-pulse 1.6s ease-in-out infinite;
   }
 
-  /* How it works, on the title screen: PICK, GO, WRITE */
-  .rv-steps {
-    display: grid;
-    gap: 0.45rem;
-    padding-top: 0.9rem;
-    border-top: 2px dashed rgba(255, 176, 0, 0.35);
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    color: #d1d5db;
-  }
-  .rv-steps li {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .rv-steps strong {
-    font-family: var(--font-pixel);
-    font-size: 0.625rem;
-    font-weight: 400;
-    color: var(--color-nes-amber);
-    margin-right: 0.15rem;
-  }
-  .rv-step-num {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    background: var(--color-nes-amber);
-    color: #0a0a0a;
-    font-family: var(--font-pixel);
-    font-size: 0.625rem;
-  }
-
   /* Folded private note to the owner: a quiet text link, not a window */
   .rv-secret > summary {
     list-style: none;
@@ -797,7 +730,7 @@
   .rv-secret[open] > summary { color: var(--color-nes-white); }
   .rv-secret .rv-textarea { min-height: 6.5rem; }
 
-  /* Title-screen dialogue and the "go to" box: a little tighter than the default */
+  /* The "go to" box: a little tighter than the default */
   .rv-final { padding: 1rem 1rem 1.1rem; }
 
   @keyframes rv-start-pulse {
@@ -809,9 +742,9 @@
     .rv-clear,
     .rv-hero-stars span,
     .rv-reveal,
-    .rv-caret,
     .rv-start,
-    .rv-chip:has(input:checked) { animation: none; }
+    .rv-chip:has(input:checked),
+    .rv-chip.is-picked { animation: none; }
     .rv-confetti { display: none; }
   }
 

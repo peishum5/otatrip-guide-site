@@ -113,13 +113,20 @@ export const BOOKING_SOURCES = [
 export const LOGO_DIR = '/review-logos/';
 
 /**
- * Google Maps link for OTAtrip Guide, opened on the Reviews tab (the
- * "!9m1!1b1" part), where the guest taps "Write a review". Google reviews
- * belong to the business, not to one tour, so this one link is on every page.
- * Could be swapped for the direct review-form link from Google Business
- * Profile ("Ask for reviews") once ownership moves to 8e6.co.jp.
+ * Google's own "write a review" link for OTAtrip Guide: it opens the review
+ * box (stars + text) directly, instead of the list of reviews where the guest
+ * had to find the button. Google reviews belong to the business, not to one
+ * tour, so this one link is on every page.
+ * The placeid is the place's Google ID (same place as the Maps listing
+ * 0xa03cccb43bf8f4b1:0x64235011b996cc1d). Checked 2026-12-31: opens the
+ * review box for "OTAtrip Guide". If Google ever changes this, the Maps
+ * listing link in GOOGLE_MAPS_LISTING_URL below still works.
  */
 export const GOOGLE_REVIEW_URL =
+  'https://search.google.com/local/writereview?placeid=ChIJsfT4O7TMPKARHcyWuRFQI2Q';
+
+/** The Maps listing, on its Reviews tab. Fallback for GOOGLE_REVIEW_URL. */
+export const GOOGLE_MAPS_LISTING_URL =
   'https://www.google.com/maps/place/OTAtrip+Guide/@35.0977501,135.3892209,10z/data=!4m16!1m9!3m8!1s0xa03cccb43bf8f4b1:0x64235011b996cc1d!2sOTAtrip+Guide!8m2!3d35.0981962!4d135.7188694!9m1!1b1!16s%2Fg%2F11yp1gsncq!3m5!1s0xa03cccb43bf8f4b1:0x64235011b996cc1d!8m2!3d35.0981962!4d135.7188694!16s%2Fg%2F11yp1gsncq';
 
 /** Cap on the guide name read from the ?g= link. */
