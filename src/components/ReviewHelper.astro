@@ -46,6 +46,18 @@ const tourData = Object.fromEntries(
   ])
 );
 
+/**
+ * Booking sites whose review page we can link straight to. On a tour's own
+ * page these chips are real links: one tap opens the review page. The rest
+ * (and the page where the tour is not known yet) show directions instead.
+ */
+function directUrl(sourceKey: string): string {
+  if (!tour) return '';
+  if (sourceKey === 'tripadvisor') return tripadvisorUrlFor(tour);
+  if (sourceKey === 'getyourguide') return tour.getyourguide || '';
+  return '';
+}
+
 // Confetti for the title screen. Fixed values (no Math.random) so the page
 // renders the same every build.
 const CONFETTI_COLORS = ['#ffb000', '#00e5ff', '#ff2222', '#00d800', '#f8f8f8'];
@@ -59,50 +71,30 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
 ---
 
 <!-- ============================ TITLE SCREEN ============================
-     Plays once on open: QUEST CLEAR pops, three stars land, confetti falls,
-     then the dialogue line types itself. All of it is skipped for guests
-     who ask for reduced motion. -->
+     Kept short on purpose: the booking question below has to be on the first
+     screen of a phone, with nothing to read first. QUEST CLEAR pops, three
+     stars land, confetti falls. Skipped for guests who ask for reduced motion. -->
 <section class="rv-hero scanlines border-b-2 border-nes-amber/40 bg-nes-black">
   <div class="rv-confetti" aria-hidden="true">
     {confetti.map((piece) => <span style={piece} />)}
   </div>
-  <div class="relative z-20 mx-auto max-w-2xl px-4 pb-8 pt-8 text-center md:pb-14 md:pt-16">
-    <div class="rv-hero-stars mb-3" aria-hidden="true">
+  <div class="relative z-20 mx-auto max-w-2xl px-4 pb-5 pt-5 text-center md:pb-10 md:pt-12">
+    <div class="rv-hero-stars mb-2" aria-hidden="true">
       <span>★</span><span>★</span><span>★</span>
     </div>
     <p class="rv-clear font-pixel text-nes-amber">QUEST CLEAR!</p>
-    {tour && <p class="rv-reveal mt-3 font-dot text-lg text-nes-white" style="--d: 0.9s">{tour.name}</p>}
-    <h1 class="rv-reveal mt-4 font-pixel text-[0.95rem] leading-relaxed text-nes-cyan md:text-[1.1rem]" style="--d: 1.05s">
+    {tour && <p class="rv-reveal mt-2 font-dot text-base text-nes-white" style="--d: 0.3s">{tour.name}</p>}
+    <h1 class="rv-reveal mt-3 font-pixel text-[0.85rem] leading-relaxed text-nes-cyan md:text-[1.1rem]" style="--d: 0.4s">
       HOW WAS YOUR TOUR?
     </h1>
-    <div class="rv-reveal dialogue-box rv-final mx-auto mt-6 max-w-lg text-left" style="--d: 1.2s">
-      <p class="font-sans text-base leading-relaxed text-nes-white">
-        <span id="hero-line" data-text="Leave a review in your own words. We take you to the right page.">
-          Leave a review in your own words. We take you to the right page.
-        </span><span class="rv-caret" aria-hidden="true">▼</span>
-      </p>
-      <ol class="rv-steps mt-4" aria-label="How it works">
-        <li><span class="rv-step-num">1</span><span><strong>PICK</strong> where you booked</span></li>
-        <li><span class="rv-step-num">2</span><span><strong>GO</strong> to the review page</span></li>
-        <li><span class="rv-step-num">3</span><span><strong>WRITE</strong> it your way</span></li>
-      </ol>
-    </div>
-    {/* Not a link on purpose: the review comes first on this page, and the
-        list of places sits below it. A shortcut here would let guests skip
-        the review. The list is still there for everyone, nothing to do first. */}
-    {localPicks && (
-      <p class="rv-reveal mt-5 font-dot text-sm text-gray-300" style="--d: 1.35s">
-        + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area}, further down this page
-      </p>
-    )}
   </div>
 </section>
 
-<div class="mx-auto max-w-2xl px-4 py-10 md:py-12">
+<div class="mx-auto max-w-2xl px-4 pb-10 pt-6 md:py-12">
   {!tour && (
-    <fieldset class="rv-window rv-scroll">
-      <legend class="rv-window-title" data-type>▶ WHICH QUEST?</legend>
-      <p class="mb-4 font-sans text-sm text-gray-300" data-type>Which tour did you join?</p>
+    <fieldset id="tour-start" class="rv-window scroll-mt-20">
+      <legend class="rv-window-title">▶ WHICH QUEST?</legend>
+      <p class="mb-4 font-sans text-sm text-gray-300">Which tour did you join?</p>
       <div class="flex flex-col gap-2.5">
         {TOURS.map((option) => (
           <label class="rv-chip">
@@ -114,25 +106,37 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     </fieldset>
   )}
 
-  <fieldset id="review-start" class="rv-window rv-scroll scroll-mt-20">
-    <legend class="rv-window-title" data-type>▶ WHERE DID YOU BOOK?</legend>
-    <p class="mb-4 font-sans text-sm text-gray-300" data-type>Tap one. Your review goes on that site.</p>
+  {/* Shown at once, no fade and no typing: this is the one thing the page
+      asks for. Each chip is a link. Where we have the site's review link the
+      tap opens it directly (a real link, so the phone can hand it to the
+      site's app); the others jump to the directions box below. */}
+  <fieldset id="review-start" class="rv-window scroll-mt-20">
+    <legend class="rv-window-title">▶ WHERE DID YOU BOOK?</legend>
+    <p class="mb-4 font-sans text-sm text-gray-300">Tap one. We open the review page for you.</p>
     <div class="grid grid-cols-2 gap-2.5">
-      {BOOKING_SOURCES.map((source, index) => (
-        <label class:list={['rv-chip', 'rv-chip-source', { 'col-span-2': BOOKING_SOURCES.length % 2 === 1 && index === BOOKING_SOURCES.length - 1 }]}>
-          <input type="radio" name="source" value={source.key} class="sr-only" />
-          <span class="flex items-center justify-center gap-2">
-            {source.logos.length > 0 && (
-              <span class="flex shrink-0 gap-1" aria-hidden="true">
-                {source.logos.map((logo) => (
-                  <img src={LOGO_DIR + logo} alt="" width="24" height="24" class="rv-logo" loading="lazy" />
-                ))}
-              </span>
-            )}
-            <span>{source.label}</span>
-          </span>
-        </label>
-      ))}
+      {BOOKING_SOURCES.map((source, index) => {
+        const url = directUrl(source.key);
+        return (
+          <a
+            class:list={['rv-chip', 'rv-chip-source', { 'col-span-2': BOOKING_SOURCES.length % 2 === 1 && index === BOOKING_SOURCES.length - 1 }]}
+            data-source={source.key}
+            href={url || '#result'}
+            target={url ? '_blank' : undefined}
+            rel={url ? 'noopener noreferrer' : undefined}
+          >
+            <span class="flex items-center justify-center gap-2">
+              {source.logos.length > 0 && (
+                <span class="flex shrink-0 gap-1" aria-hidden="true">
+                  {source.logos.map((logo) => (
+                    <img src={LOGO_DIR + logo} alt="" width="24" height="24" class="rv-logo" />
+                  ))}
+                </span>
+              )}
+              <span>{source.label}</span>
+            </span>
+          </a>
+        );
+      })}
     </div>
   </fieldset>
 
@@ -141,6 +145,9 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
   <section id="result" class="hidden scroll-mt-20" aria-live="polite">
     <div class="dialogue-box rv-final">
       <p class="mb-2 px-label text-nes-amber">NEXT STAGE: YOUR REVIEW</p>
+      <p id="dest-opened" class="mb-3 hidden font-sans text-sm leading-relaxed text-nes-green">
+        ✔ Opened in a new tab. Not there? Tap the button.
+      </p>
       <div class="mb-3 flex items-start gap-3">
         <img id="dest-logo" src="" alt="" width="36" height="36" class="rv-logo rv-logo-lg hidden" aria-hidden="true" />
         <p id="dest-text" class="font-sans text-base leading-snug text-nes-white"></p>
@@ -180,6 +187,15 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
       </div>
     )}
   </section>
+
+  {/* Not a link on purpose, and below the review: the list of places is
+      there for everyone, nothing to do first, but it must not pull guests
+      past the review. */}
+  {localPicks && (
+    <p class="mt-8 text-center font-dot text-sm text-gray-400">
+      + SIDE QUEST: {localPicks.picks.length} local spots near {localPicks.area}, further down this page
+    </p>
+  )}
 
   <!-- Bot trap. Off-screen, never focusable by a human. -->
   <div class="rv-honeypot" aria-hidden="true">
@@ -232,104 +248,12 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
     var destNote = document.getElementById('dest-note');
     var destLogo = document.getElementById('dest-logo');
     var googleLink = document.getElementById('google-link');
+    var destOpened = document.getElementById('dest-opened');
     var result = document.getElementById('result');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('[data-source]'));
+    // The booking site the guest tapped. LocalPicks reads the .is-picked chip.
+    var picked = '';
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Title screen: the dialogue line types itself once the stars have landed.
-    // The full sentence stays in the HTML, so nothing is lost without JS.
-    var heroLine = document.getElementById('hero-line');
-    if (heroLine && !reduceMotion) {
-      var fullText = heroLine.getAttribute('data-text') || '';
-      heroLine.setAttribute('aria-label', fullText);
-      // Hold the final height so the page below does not jump while typing.
-      heroLine.parentElement.style.minHeight = heroLine.parentElement.offsetHeight + 'px';
-      heroLine.textContent = '';
-      setTimeout(function () {
-        var i = 0;
-        var timer = setInterval(function () {
-          heroLine.textContent = fullText.slice(0, ++i);
-          if (i >= fullText.length) clearInterval(timer);
-        }, 28);
-      }, 1400);
-    }
-
-    /**
-     * Scroll effect: each question window fades up as it enters the screen,
-     * then its question text types itself out line by line. Content is only
-     * hidden once this script runs, so the page still works without it.
-     */
-    var scrollBlocks = Array.prototype.slice.call(document.querySelectorAll('.rv-scroll'));
-    if (!reduceMotion) {
-      document.documentElement.classList.add('rv-motion');
-
-      // Remember each line, then blank it while keeping its height, so the
-      // layout does not jump as letters appear.
-      scrollBlocks.forEach(function (block) {
-        block.querySelectorAll('[data-type]').forEach(function (el) {
-          var text = el.textContent.replace(/\s+/g, ' ').trim();
-          el.setAttribute('data-full', text);
-          el.setAttribute('aria-label', text);
-          // Inline spans have no height of their own; hold the parent instead.
-          var holder = getComputedStyle(el).display === 'inline' ? el.parentElement : el;
-          if (!holder.style.minHeight) holder.style.minHeight = holder.offsetHeight + 'px';
-          el.textContent = '';
-        });
-      });
-
-      var typeLines = function (lines, index) {
-        if (index >= lines.length) return;
-        var el = lines[index];
-        var text = el.getAttribute('data-full') || '';
-        var i = 0;
-        el.classList.add('is-typing');
-        var timer = setInterval(function () {
-          el.textContent = text.slice(0, ++i);
-          if (i >= text.length) {
-            clearInterval(timer);
-            el.classList.remove('is-typing');
-            typeLines(lines, index + 1);
-          }
-        }, 32);
-      };
-
-      var reveal = function (block, animate) {
-        block.classList.add('is-in');
-        var lines = Array.prototype.slice.call(block.querySelectorAll('[data-type]'));
-        if (!animate) {
-          lines.forEach(function (el) { el.textContent = el.getAttribute('data-full') || ''; });
-          return;
-        }
-        // Start typing as the fade-up settles.
-        setTimeout(function () { typeLines(lines, 0); }, 250);
-      };
-
-      // Reveal every window whose top has come up past 85% of the screen.
-      // One already scrolled past (a fast fling) appears at once, untyped.
-      var pending = scrollBlocks.slice();
-      var ticking = false;
-      var check = function () {
-        ticking = false;
-        pending = pending.filter(function (block) {
-          var rect = block.getBoundingClientRect();
-          if (rect.top > window.innerHeight * 0.85) return true;
-          reveal(block, rect.bottom > 0);
-          return false;
-        });
-        if (!pending.length) window.removeEventListener('scroll', onScroll);
-      };
-      var onScroll = function () {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(check);
-        }
-      };
-
-      // Let the title screen play first, then start watching.
-      setTimeout(function () {
-        window.addEventListener('scroll', onScroll, { passive: true });
-        check();
-      }, 1600);
-    }
 
     // ?g=Shumpei on the link a guide hands over. Never shown and never put
     // into a review: it only tells the owner's log whose tour this was.
@@ -362,7 +286,8 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
             url: tour.getyourguide,
             note:
               'There: pick your stars and add a comment if you like. ' +
-              'Sign in with the account you booked with.',
+              'It asks you to sign in with the account you booked with. ' +
+              'Booked in the GetYourGuide app? You can also open the app and find this tour under Bookings.',
           };
         }
         return {
@@ -398,13 +323,14 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
         label: 'GO TO TRIPADVISOR ▶',
         url: tour.tripadvisor,
         note:
-          'There: pick your rating and write a few sentences. ' +
-          'You will need to sign in (Google or Apple works).',
+          'There: tap your rating and write a line or two. ' +
+          'The form opens right away, no sign-in needed to start.',
       };
     }
 
-    function showDestination() {
-      var dest = destinationFor(checked('source'), tourData[tourSlug()]);
+    function showDestination(opened) {
+      var dest = destinationFor(picked, tourData[tourSlug()]);
+      destOpened.classList.toggle('hidden', !(opened && dest.url));
       destText.innerHTML = dest.text;
       destLogo.src = logoDir + dest.logo;
       destLogo.classList.remove('hidden');
@@ -453,33 +379,109 @@ const confetti = Array.from({ length: 28 }, (_, i) => {
      */
     function logVisit() {
       if (!tourSlug()) return Promise.resolve();
-      return log({ type: 'submit', tour: tourSlug(), words: [], ratings: {}, source: checked('source'), guide: guide, draft: '' });
+      return log({ type: 'submit', tour: tourSlug(), words: [], ratings: {}, source: picked, guide: guide, draft: '' });
+    }
+
+    /** The review link for a booking site and the tour picked so far, if any. */
+    function directUrlFor(source) {
+      var tour = tourData[tourSlug()];
+      if (!tour) return '';
+      if (source === 'tripadvisor') return tour.tripadvisor;
+      if (source === 'getyourguide') return tour.getyourguide;
+      return '';
+    }
+
+    /**
+     * Point each chip at its review page, or at the directions box. Already
+     * right in the HTML on a tour's own page; on the shared page it follows
+     * the tour the guest picks.
+     */
+    function syncChips() {
+      chips.forEach(function (chip) {
+        var url = directUrlFor(chip.getAttribute('data-source'));
+        if (url) {
+          chip.setAttribute('href', url);
+          chip.setAttribute('target', '_blank');
+          chip.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          chip.setAttribute('href', '#result');
+          chip.removeAttribute('target');
+          chip.removeAttribute('rel');
+        }
+      });
+    }
+
+    function markPicked() {
+      chips.forEach(function (chip) {
+        var on = chip.getAttribute('data-source') === picked;
+        chip.classList.toggle('is-picked', on);
+        if (on) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
     }
 
     var sourceTracked = false;
-    function update() {
-      if (!tourSlug() || !checked('source')) return;
+    /** Show the box for the picked site. `opened`: the tap itself opened it. */
+    function showResult(opened) {
+      if (!tourSlug() || !picked) return Promise.resolve();
       var firstTime = result.classList.contains('hidden');
-      showDestination();
+      showDestination(opened);
       result.classList.remove('hidden');
-      logVisit();
+      var logged = logVisit();
       if (firstTime) {
-        result.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        result.scrollIntoView({ behavior: reduceMotion || opened ? 'auto' : 'smooth', block: 'nearest' });
       }
       if (!sourceTracked && window.track) {
         sourceTracked = true;
-        window.track('review_helper_source', { tour: tourSlug(), source: checked('source') });
+        window.track('review_helper_source', { tour: tourSlug(), source: picked });
       }
+      return logged;
     }
 
-    document.querySelectorAll('input[name="tour"], input[name="source"]').forEach(function (radio) {
-      radio.addEventListener('change', update);
+    /**
+     * A review site was opened, by the chip itself ('pick') or by the button
+     * in the box ('button'). The spreadsheet can only mark a row that exists,
+     * so that send waits for the row; the analytics event goes at once.
+     */
+    function recordOpen(target, via, afterRow) {
+      if (window.track) window.track('review_helper_open', { target: target, via: via });
+      window.rvReviewOpened = true;
+      var send = function () { log({ type: 'open', target: target }); };
+      if (afterRow) afterRow.then(send, send);
+      else send();
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function (event) {
+        picked = chip.getAttribute('data-source');
+        markPicked();
+        if (!tourSlug()) {
+          // Shared page, tour not picked yet: ask for it first.
+          event.preventDefault();
+          var tourBox = document.getElementById('tour-start');
+          if (tourBox) tourBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          return;
+        }
+        var direct = chip.getAttribute('target') === '_blank';
+        // No preventDefault for a direct chip: the browser follows the link.
+        if (!direct) event.preventDefault();
+        var logged = showResult(direct);
+        if (direct) recordOpen(picked, 'pick', logged);
+      });
     });
 
+    document.querySelectorAll('input[name="tour"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        syncChips();
+        // Booking site tapped before the tour: show its box now. A page
+        // cannot open a new tab from here, so the button does it.
+        showResult(false);
+      });
+    });
+    syncChips();
+
     destLink.addEventListener('click', function () {
-      log({ type: 'open', target: destLink.getAttribute('data-dest') });
-      if (window.track) window.track('review_helper_open', { target: destLink.getAttribute('data-dest') });
-      window.rvReviewOpened = true;
+      recordOpen(destLink.getAttribute('data-dest'), 'button');
     });
 
     if (googleLink) {

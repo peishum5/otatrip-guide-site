@@ -76,7 +76,7 @@ const list = localPicksFor(tour);
       // after_open = already went on to the review site.
       var stage = window.rvReviewOpened
         ? 'after_open'
-        : document.querySelector('input[name="source"]:checked') ? 'after_pick' : 'before_pick';
+        : document.querySelector('[data-source].is-picked') ? 'after_pick' : 'before_pick';
       window.track('review_picks_click', {
         tour: section.getAttribute('data-tour'),
         pick: target.getAttribute('data-pick'),
